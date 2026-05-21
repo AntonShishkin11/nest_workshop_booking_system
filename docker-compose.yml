@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: workshop_booking_nest
+      POSTGRES_USER: workshop_user
+      POSTGRES_PASSWORD: workshop_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workshop_user -d workshop_booking_nest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    environment:
+      PORT: 8000
+      JWT_SECRET: docker-dev-secret-key
+      DATABASE_HOST: db
+      DATABASE_PORT: 5432
+      DATABASE_NAME: workshop_booking_nest
+      DATABASE_USER: workshop_user
+      DATABASE_PASSWORD: workshop_password
+      TYPEORM_SYNC: "true"
+      ADMIN_USERNAME: admin
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: admin12345
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+
